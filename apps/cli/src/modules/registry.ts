@@ -1,17 +1,11 @@
-/**
- * Central registry of modules supported by FrontForgeKit.
- *
- * A module is registered here only after its installer, compatibility
- * requirements and automated tests are implemented.
- */
-
+import { installE2EModule } from "./e2e/install-e2e.js";
 import { installNxModule } from "./nx/install-nx.js";
 import { installTestingModule } from "./testing/install-testing.js";
 
 import type { ModuleDefinition } from "./types.js";
 
 /**
- * Contains all currently implemented and available modules.
+ * Registers all modules available through the FrontForgeKit CLI.
  */
 export const MODULE_REGISTRY: readonly ModuleDefinition[] = [
   {
@@ -33,5 +27,14 @@ export const MODULE_REGISTRY: readonly ModuleDefinition[] = [
     packageManagers: ["pnpm", "npm"],
     requiresTypeScript: true,
     install: installTestingModule,
+  },
+  {
+    id: "e2e",
+    name: "E2E Testing",
+    description: "Add browser-based end-to-end testing with Playwright.",
+    frameworks: ["react", "angular"],
+    packageManagers: ["pnpm", "npm"],
+    requiresTypeScript: true,
+    install: installE2EModule,
   },
 ];
