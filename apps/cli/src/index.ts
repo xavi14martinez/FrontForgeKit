@@ -1,5 +1,3 @@
-#!/usr/bin/env node
-
 /**
  * FrontForgeKit command-line application entry point.
  *
@@ -9,9 +7,10 @@
 
 import { Command } from "commander";
 
+import { registerAddCommand } from "./commands/add.js";
+import { registerCreateCommand } from "./commands/create.js";
 import { registerDoctorCommand } from "./commands/doctor.js";
 import { registerInitCommand } from "./commands/init.js";
-import { registerCreateCommand } from "./commands/create.js";
 
 /**
  * Creates and configures the root Commander application.
@@ -27,6 +26,7 @@ function createProgram(): Command {
   registerCreateCommand(program);
   registerInitCommand(program);
   registerDoctorCommand(program);
+  registerAddCommand(program);
 
   return program;
 }

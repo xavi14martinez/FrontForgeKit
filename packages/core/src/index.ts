@@ -1,4 +1,9 @@
+/**
+ * Public API for FrontForgeKit core utilities.
+ */
+
 export { diagnoseProject } from "./diagnostics/diagnose-project.js";
+
 export type {
   Diagnostic,
   DiagnosticSeverity,
@@ -12,6 +17,19 @@ export {
 } from "./manifest/manifest.js";
 
 export type { FrontForgeKitManifest } from "./manifest/types.js";
+
+export {
+  registerManifestModule,
+  unregisterManifestModule,
+} from "./modules/module-manifest.js";
+
+export type { ModuleRegistrationResult } from "./modules/types.js";
+
+export {
+  getModuleIdError,
+  hasDuplicateModules,
+  isValidModuleId,
+} from "./modules/module-validation.js";
 
 export { detectFramework } from "./project/detect-framework.js";
 export { detectPackageManager } from "./project/detect-package-manager.js";
