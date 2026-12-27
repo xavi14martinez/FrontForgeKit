@@ -1,0 +1,28 @@
+{
+  "name": "frontforgekit-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A modular toolkit for production-ready frontend projects.",
+  "license": "MIT",
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=22.12.0",
+    "pnpm": ">=12.0.0"
+  },
+  "scripts": {
+    "build": "pnpm --filter @frontforgekit/core build && pnpm --filter frontforgekit build",
+    "clean": "pnpm -r clean",
+    "lint": "oxlint apps packages --deny-warnings",
+    "typecheck": "pnpm --filter @frontforgekit/core typecheck && pnpm --filter @frontforgekit/core build && pnpm --filter frontforgekit typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "oxlint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

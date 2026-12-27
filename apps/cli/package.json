@@ -1,0 +1,26 @@
+{
+  "name": "frontforgekit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "FrontForgeKit command-line interface.",
+  "bin": {
+    "ffk": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@frontforgekit/core": "workspace:*",
+    "commander": "catalog:"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "clean": "node -e \"import('node:fs/promises').then(fs => fs.rm('dist', { recursive: true, force: true }))\""
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

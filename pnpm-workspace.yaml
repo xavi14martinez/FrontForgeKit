@@ -1,0 +1,10 @@
+packages:
+  - apps/*
+  - packages/*
+
+catalog:
+  "@types/node": "^22.19.0"
+  commander: "^14.0.3"
+  oxlint: "^1.87.0"
+  typescript: "^6.0.3"
+  vitest: "^5.1.2"
