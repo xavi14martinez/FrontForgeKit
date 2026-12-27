@@ -1,21 +1,46 @@
 #!/usr/bin/env node
 
+/**
+ * FrontForgeKit command-line application entry point.
+ *
+ * All available commands are registered here to keep the CLI composition
+ * separate from individual command implementations.
+ */
+
 import { Command } from "commander";
 
 import { registerDoctorCommand } from "./commands/doctor.js";
 import { registerInitCommand } from "./commands/init.js";
+import { registerCreateCommand } from "./commands/create.js";
 
-const program = new Command();
+/**
+ * Creates and configures the root Commander application.
+ */
+function createProgram(): Command {
+  const program = new Command();
 
-program
-  .name("ffk")
-  .description("A modular toolkit for production-ready frontend projects.")
-  .version("0.1.0");
+  program
+    .name("ffk")
+    .description("A modular toolkit for production-ready frontend projects.")
+    .version("0.1.0");
 
-registerInitCommand(program);
-registerDoctorCommand(program);
+  registerCreateCommand(program);
+  registerInitCommand(program);
+  registerDoctorCommand(program);
 
-program.parseAsync(process.argv).catch((error: unknown) => {
+  return program;
+}
+
+/**
+ * Starts the CLI and handles unexpected command execution failures.
+ */
+async function main(): Promise<void> {
+  const program = createProgram();
+
+  await program.parseAsync(process.argv);
+}
+
+main().catch((error: unknown) => {
   const message = error instanceof Error ? error.message : String(error);
 
   console.error(`\nFrontForgeKit: ${message}\n`);
