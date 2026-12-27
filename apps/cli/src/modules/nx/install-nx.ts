@@ -116,6 +116,69 @@ function detectIndentation(content: string): string {
 }
 
 /**
+ * Validates the target defaults used by the Nx cache configuration.
+ *
+ * Existing target settings are preserved. Invalid structures are rejected
+ * instead of being silently replaced.
+ */
+function assertNxCacheConfiguration(
+  configuration: JsonObject,
+  configurationPath: string,
+): void {
+  const targetDefaults = configuration.targetDefaults;
+
+  if (targetDefaults === undefined) {
+    return;
+  }
+
+  if (!isRecord(targetDefaults)) {
+    throw new Error(
+      `The "targetDefaults" property in "${configurationPath}" must be a JSON object.`,
+    );
+  }
+
+  const buildTarget = targetDefaults.build;
+
+  if (buildTarget === undefined) {
+    return;
+  }
+
+  if (!isRecord(buildTarget)) {
+    throw new Error(
+      `The "targetDefaults.build" property in "${configurationPath}" must be a JSON object.`,
+    );
+  }
+
+  if (
+    buildTarget.cache !== undefined &&
+    typeof buildTarget.cache !== "boolean"
+  ) {
+    throw new Error(
+      `The "targetDefaults.build.cache" property in "${configurationPath}" must be a boolean.`,
+    );
+  }
+}
+
+/**
+ * Reads and validates the existing Nx configuration, if present.
+ */
+async function readNxConfiguration(
+  rootPath: string,
+): Promise<JsonObject | undefined> {
+  const configurationPath = path.join(rootPath, NX_CONFIGURATION_FILENAME);
+
+  if (!(await fileExists(configurationPath))) {
+    return undefined;
+  }
+
+  const configuration = await readJsonObject(configurationPath);
+
+  assertNxCacheConfiguration(configuration, configurationPath);
+
+  return configuration;
+}
+
+/**
  * Requests explicit permission to execute Nx lifecycle scripts.
  */
 async function requestNxBuildPermission(): Promise<void> {
@@ -199,42 +262,71 @@ async function ensurePackageNxConfiguration(
 }
 
 /**
- * Creates the minimal Nx configuration without replacing an existing file.
+ * Adds the default build cache configuration without replacing user settings.
  */
 async function ensureNxConfiguration(rootPath: string): Promise<void> {
   const configurationPath = path.join(rootPath, NX_CONFIGURATION_FILENAME);
+  const existingConfiguration = await readNxConfiguration(rootPath);
 
-  if (await fileExists(configurationPath)) {
-    await readJsonObject(configurationPath);
+  if (!existingConfiguration) {
+    const configuration: JsonObject = {
+      $schema: "./node_modules/nx/schemas/nx-schema.json",
+      targetDefaults: {
+        build: {
+          cache: true,
+        },
+      },
+    };
 
+    try {
+      await writeFile(
+        configurationPath,
+        `${JSON.stringify(configuration, null, 2)}\n`,
+        {
+          encoding: "utf8",
+          flag: "wx",
+        },
+      );
+
+      return;
+    } catch (error) {
+      if (
+        typeof error === "object" &&
+        error !== null &&
+        "code" in error &&
+        error.code === "EEXIST"
+      ) {
+        await ensureNxConfiguration(rootPath);
+        return;
+      }
+
+      throw error;
+    }
+  }
+
+  const targetDefaults = isRecord(existingConfiguration.targetDefaults)
+    ? existingConfiguration.targetDefaults
+    : {};
+
+  const buildTarget = isRecord(targetDefaults.build)
+    ? targetDefaults.build
+    : {};
+
+  if (typeof buildTarget.cache === "boolean") {
     return;
   }
 
-  const configuration = {
-    $schema: "./node_modules/nx/schemas/nx-schema.json",
-  };
+  buildTarget.cache = true;
+  targetDefaults.build = buildTarget;
+  existingConfiguration.targetDefaults = targetDefaults;
 
-  try {
-    await writeFile(
-      configurationPath,
-      `${JSON.stringify(configuration, null, 2)}\n`,
-      {
-        encoding: "utf8",
-        flag: "wx",
-      },
-    );
-  } catch (error) {
-    if (
-      typeof error === "object" &&
-      error !== null &&
-      "code" in error &&
-      error.code === "EEXIST"
-    ) {
-      return;
-    }
+  const originalContent = await readFile(configurationPath, "utf8");
 
-    throw error;
-  }
+  await writeJsonAtomically(
+    configurationPath,
+    existingConfiguration,
+    detectIndentation(originalContent),
+  );
 }
 
 /**
@@ -293,8 +385,11 @@ function assertSupportedPackageManager(
  * Installs Nx and creates only the configuration that is missing.
  *
  * Existing Nx dependencies, workspace configuration and package scripts
- * are preserved. Re-running the installer completes missing setup steps
- * without duplicating existing entries.
+ * are preserved. The build target receives caching by default unless the
+ * user has explicitly configured a different boolean value.
+ *
+ * Re-running the installer completes missing setup steps without duplicating
+ * existing entries.
  */
 export async function installNxModule(
   context: ModuleInstallContext,
@@ -310,11 +405,8 @@ export async function installNxModule(
     throw new Error('The "nx" property in package.json must be a JSON object.');
   }
 
-  const nxConfigurationPath = path.join(rootPath, NX_CONFIGURATION_FILENAME);
-
-  if (await fileExists(nxConfigurationPath)) {
-    await readJsonObject(nxConfigurationPath);
-  }
+  // Validate existing Nx configuration before changing project dependencies.
+  await readNxConfiguration(rootPath);
 
   const dependencySections = [
     "dependencies",

@@ -109,6 +109,16 @@ describe("installNxModule", () => {
     ) as Record<string, unknown>;
   }
 
+  async function readNxConfiguration(): Promise<Record<string, unknown>> {
+    if (!temporaryDirectory) {
+      throw new Error("The test project has not been initialized.");
+    }
+
+    return JSON.parse(
+      await readFile(path.join(temporaryDirectory, "nx.json"), "utf8"),
+    ) as Record<string, unknown>;
+  }
+
   beforeEach(() => {
     vi.mocked(execa).mockResolvedValue({} as never);
     vi.mocked(confirm).mockResolvedValue(true);
@@ -123,7 +133,7 @@ describe("installNxModule", () => {
     }
   });
 
-  it("installs Nx and creates its minimal workspace configuration", async () => {
+  it("installs Nx and enables the default build cache", async () => {
     const directory = await createProject();
 
     await writeFile(
@@ -150,12 +160,15 @@ describe("installNxModule", () => {
       test: "vitest run",
     });
 
-    const nxConfiguration = JSON.parse(
-      await readFile(path.join(directory, "nx.json"), "utf8"),
-    ) as Record<string, unknown>;
+    const nxConfiguration = await readNxConfiguration();
 
     expect(nxConfiguration).toEqual({
       $schema: "./node_modules/nx/schemas/nx-schema.json",
+      targetDefaults: {
+        build: {
+          cache: true,
+        },
+      },
     });
 
     const gitignore = await readFile(
@@ -231,12 +244,16 @@ describe("installNxModule", () => {
 
     expect(packageJson.nx).toEqual({});
 
-    await expect(
-      readFile(path.join(temporaryDirectory as string, "nx.json"), "utf8"),
-    ).resolves.toContain("$schema");
+    const nxConfiguration = await readNxConfiguration();
+
+    expect(nxConfiguration.targetDefaults).toEqual({
+      build: {
+        cache: true,
+      },
+    });
   });
 
-  it("does not overwrite an existing nx.json file", async () => {
+  it("preserves existing Nx configuration while enabling build caching", async () => {
     const directory = await createProject({
       name: "example",
       devDependencies: {
@@ -244,29 +261,209 @@ describe("installNxModule", () => {
       },
     });
 
-    const originalConfiguration = JSON.stringify(
-      {
-        $schema: "./node_modules/nx/schemas/nx-schema.json",
-        defaultBase: "main",
-        namedInputs: {
-          sharedGlobals: ["{workspaceRoot}/tsconfig.base.json"],
-        },
-      },
-      null,
-      2,
-    );
-
     await writeFile(
       path.join(directory, "nx.json"),
-      originalConfiguration,
+      JSON.stringify(
+        {
+          $schema: "./node_modules/nx/schemas/nx-schema.json",
+          defaultBase: "main",
+          namedInputs: {
+            sharedGlobals: ["{workspaceRoot}/tsconfig.base.json"],
+          },
+        },
+        null,
+        2,
+      ),
       "utf8",
     );
 
     await installNxModule(context);
 
-    await expect(
-      readFile(path.join(directory, "nx.json"), "utf8"),
-    ).resolves.toBe(originalConfiguration);
+    const nxConfiguration = await readNxConfiguration();
+
+    expect(nxConfiguration).toEqual({
+      $schema: "./node_modules/nx/schemas/nx-schema.json",
+      defaultBase: "main",
+      namedInputs: {
+        sharedGlobals: ["{workspaceRoot}/tsconfig.base.json"],
+      },
+      targetDefaults: {
+        build: {
+          cache: true,
+        },
+      },
+    });
+  });
+
+  it("preserves existing build target defaults while enabling caching", async () => {
+    const directory = await createProject({
+      name: "example",
+      devDependencies: {
+        nx: "^24.2.1",
+      },
+    });
+
+    await writeFile(
+      path.join(directory, "nx.json"),
+      JSON.stringify(
+        {
+          targetDefaults: {
+            build: {
+              dependsOn: ["^build"],
+              inputs: ["production", "^production"],
+            },
+          },
+        },
+        null,
+        2,
+      ),
+      "utf8",
+    );
+
+    await installNxModule(context);
+
+    const nxConfiguration = await readNxConfiguration();
+
+    expect(nxConfiguration.targetDefaults).toEqual({
+      build: {
+        dependsOn: ["^build"],
+        inputs: ["production", "^production"],
+        cache: true,
+      },
+    });
+  });
+
+  it("preserves an explicitly disabled build cache", async () => {
+    const directory = await createProject({
+      name: "example",
+      devDependencies: {
+        nx: "^24.2.1",
+      },
+    });
+
+    const originalConfiguration = {
+      targetDefaults: {
+        build: {
+          cache: false,
+          dependsOn: ["^build"],
+        },
+      },
+    };
+
+    await writeFile(
+      path.join(directory, "nx.json"),
+      JSON.stringify(originalConfiguration, null, 2),
+      "utf8",
+    );
+
+    await installNxModule(context);
+
+    const nxConfiguration = await readNxConfiguration();
+
+    expect(nxConfiguration).toEqual(originalConfiguration);
+  });
+
+  it("preserves other target defaults while adding build caching", async () => {
+    const directory = await createProject({
+      name: "example",
+      devDependencies: {
+        nx: "^24.2.1",
+      },
+    });
+
+    await writeFile(
+      path.join(directory, "nx.json"),
+      JSON.stringify(
+        {
+          targetDefaults: {
+            test: {
+              cache: true,
+              inputs: ["default"],
+            },
+          },
+        },
+        null,
+        2,
+      ),
+      "utf8",
+    );
+
+    await installNxModule(context);
+
+    const nxConfiguration = await readNxConfiguration();
+
+    expect(nxConfiguration.targetDefaults).toEqual({
+      test: {
+        cache: true,
+        inputs: ["default"],
+      },
+      build: {
+        cache: true,
+      },
+    });
+  });
+
+  it("rejects invalid target defaults before installing dependencies", async () => {
+    const directory = await createProject();
+
+    await writeFile(
+      path.join(directory, "nx.json"),
+      JSON.stringify({
+        targetDefaults: [],
+      }),
+      "utf8",
+    );
+
+    await expect(installNxModule(context)).rejects.toThrow(
+      '"targetDefaults" property',
+    );
+
+    expect(execa).not.toHaveBeenCalled();
+    expect(confirm).not.toHaveBeenCalled();
+  });
+
+  it("rejects invalid build target defaults before installing dependencies", async () => {
+    const directory = await createProject();
+
+    await writeFile(
+      path.join(directory, "nx.json"),
+      JSON.stringify({
+        targetDefaults: {
+          build: "invalid",
+        },
+      }),
+      "utf8",
+    );
+
+    await expect(installNxModule(context)).rejects.toThrow(
+      '"targetDefaults.build" property',
+    );
+
+    expect(execa).not.toHaveBeenCalled();
+    expect(confirm).not.toHaveBeenCalled();
+  });
+
+  it("rejects a non-boolean build cache setting", async () => {
+    const directory = await createProject();
+
+    await writeFile(
+      path.join(directory, "nx.json"),
+      JSON.stringify({
+        targetDefaults: {
+          build: {
+            cache: "enabled",
+          },
+        },
+      }),
+      "utf8",
+    );
+
+    await expect(installNxModule(context)).rejects.toThrow(
+      '"targetDefaults.build.cache" property',
+    );
+
+    expect(execa).not.toHaveBeenCalled();
+    expect(confirm).not.toHaveBeenCalled();
   });
 
   it("preserves an existing package.json Nx configuration", async () => {
