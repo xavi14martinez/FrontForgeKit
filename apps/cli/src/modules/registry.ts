@@ -6,6 +6,7 @@
  */
 
 import { installNxModule } from "./nx/install-nx.js";
+import { installTestingModule } from "./testing/install-testing.js";
 
 import type { ModuleDefinition } from "./types.js";
 
@@ -22,5 +23,15 @@ export const MODULE_REGISTRY: readonly ModuleDefinition[] = [
     packageManagers: ["pnpm", "npm"],
     requiresTypeScript: true,
     install: installNxModule,
+  },
+  {
+    id: "testing",
+    name: "Testing",
+    description:
+      "Add framework-native unit testing with Vitest and Testing Library.",
+    frameworks: ["react", "angular"],
+    packageManagers: ["pnpm", "npm"],
+    requiresTypeScript: true,
+    install: installTestingModule,
   },
 ];
