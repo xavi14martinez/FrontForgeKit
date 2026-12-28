@@ -1,3 +1,4 @@
+import { installAccessibilityModule } from "./accessibility/install-accessibility.js";
 import { installE2EModule } from "./e2e/install-e2e.js";
 import { installNxModule } from "./nx/install-nx.js";
 import { installTestingModule } from "./testing/install-testing.js";
@@ -36,5 +37,15 @@ export const MODULE_REGISTRY: readonly ModuleDefinition[] = [
     packageManagers: ["pnpm", "npm"],
     requiresTypeScript: true,
     install: installE2EModule,
+  },
+  {
+    id: "accessibility",
+    name: "Accessibility",
+    description:
+      "Add automated WCAG accessibility audits with axe-core and Playwright.",
+    frameworks: ["react", "angular"],
+    packageManagers: ["pnpm", "npm"],
+    requiresTypeScript: true,
+    install: installAccessibilityModule,
   },
 ];
