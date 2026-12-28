@@ -6,6 +6,7 @@ import { installDockerModule } from "./docker/install-docker.js";
 import { installE2EModule } from "./e2e/install-e2e.js";
 import { installFormattingModule } from "./formatting/install-formatting.js";
 import { installNxModule } from "./nx/install-nx.js";
+import { installPerformanceModule } from "./performance/install-performance.js";
 import { installSnykModule } from "./snyk/install-snyk.js";
 import { installSonarQubeModule } from "./sonarqube/install-sonarqube.js";
 import { installTestingModule } from "./testing/install-testing.js";
@@ -124,5 +125,15 @@ export const MODULE_REGISTRY: readonly ModuleDefinition[] = [
     packageManagers: ["pnpm", "npm"],
     requiresTypeScript: true,
     install: installFormattingModule,
+  },
+  {
+    id: "performance",
+    name: "Performance",
+    description:
+      "Add production performance audits with Lighthouse CI and local reports.",
+    frameworks: ["react", "angular"],
+    packageManagers: ["pnpm", "npm"],
+    requiresTypeScript: false,
+    install: installPerformanceModule,
   },
 ];
