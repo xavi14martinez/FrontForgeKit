@@ -220,4 +220,23 @@ FrontForgeKit/
 ## Design principles
 
 - **Modularity:** Add only the capabilities your project needs.
-- **Compatibility:**
+- **Compatibility:** Respect existing project foundations and configurations.
+- **Consistency:** Use shared conventions and predictable workflows.
+- **Transparency:** Keep project metadata explicit and easy to inspect.
+- **Extensibility:** Make it possible to introduce new frameworks and modules over time.
+
+## Contributing
+
+Contributions, bug reports and feature requests are welcome.
+
+Please open an issue before submitting major changes so that proposed improvements can be discussed.
+
+## License
+
+FrontForgeKit is released under the [MIT License](LICENSE).
+
+## Links
+
+- [npm package](https://www.npmjs.com/package/frontforgekit)
+- [GitHub repository](https://github.com/xavi14martinez/FrontForgeKit)
+- [Issue tracker](https://github.com/xavi14martinez/FrontForgeKit/issues)
