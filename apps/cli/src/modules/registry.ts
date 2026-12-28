@@ -2,6 +2,7 @@ import { installAccessibilityModule } from "./accessibility/install-accessibilit
 import { installCapacitorModule } from "./capacitor/install-capacitor.js";
 import { installCIModule } from "./ci/install-ci.js";
 import { installCloudflareModule } from "./cloudflare/install-cloudflare.js";
+import { installDockerModule } from "./docker/install-docker.js";
 import { installE2EModule } from "./e2e/install-e2e.js";
 import { installNxModule } from "./nx/install-nx.js";
 import { installSnykModule } from "./snyk/install-snyk.js";
@@ -102,5 +103,15 @@ export const MODULE_REGISTRY: readonly ModuleDefinition[] = [
     packageManagers: ["pnpm", "npm"],
     requiresTypeScript: false,
     install: installCapacitorModule,
+  },
+  {
+    id: "docker",
+    name: "Docker",
+    description:
+      "Add optimized Docker production images and development Compose workflows.",
+    frameworks: ["react", "angular"],
+    packageManagers: ["pnpm", "npm"],
+    requiresTypeScript: false,
+    install: installDockerModule,
   },
 ];
