@@ -13,6 +13,11 @@ import { registerDoctorCommand } from "./commands/doctor.js";
 import { registerInitCommand } from "./commands/init.js";
 
 /**
+ * Receives the package version injected by the production build.
+ */
+declare const __FRONTFORGEKIT_VERSION__: string;
+
+/**
  * Creates and configures the root Commander application.
  */
 function createProgram(): Command {
@@ -21,7 +26,7 @@ function createProgram(): Command {
   program
     .name("ffk")
     .description("A modular toolkit for production-ready frontend projects.")
-    .version("0.1.0");
+    .version(__FRONTFORGEKIT_VERSION__);
 
   registerCreateCommand(program);
   registerInitCommand(program);

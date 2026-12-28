@@ -1,28 +1,56 @@
 {
   "name": "frontforgekit",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
-  "description": "FrontForgeKit command-line interface.",
+  "description": "A modular toolkit for production-ready frontend projects.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xavi14martinez/FrontForgeKit.git"
+  },
+  "homepage": "https://github.com/xavi14martinez/FrontForgeKit#readme",
+  "bugs": {
+    "url": "https://github.com/xavi14martinez/FrontForgeKit/issues"
+  },
+  "keywords": [
+    "frontforgekit",
+    "ffk",
+    "frontend",
+    "cli",
+    "project-scaffolding",
+    "developer-tools",
+    "react",
+    "angular",
+    "vite",
+    "typescript",
+    "automation"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "bin": {
     "ffk": "./dist/index.js"
   },
   "files": [
-    "dist"
+    "dist/index.js",
+    "dist/index.js.map",
+    "README.md",
+    "LICENSE"
   ],
   "dependencies": {
     "@clack/prompts": "catalog:",
-    "@frontforgekit/core": "workspace:*",
     "commander": "catalog:",
     "execa": "catalog:"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "pnpm exec tsc -p tsconfig.json --noEmit && node scripts/build.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "clean": "node -e \"import('node:fs/promises').then(fs => fs.rm('dist', { recursive: true, force: true }))\""
   },
   "devDependencies": {
+    "@frontforgekit/core": "workspace:*",
     "@types/node": "catalog:",
+    "esbuild": "catalog:",
     "typescript": "catalog:"
   }
 }
