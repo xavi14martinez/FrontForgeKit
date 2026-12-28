@@ -1,4 +1,5 @@
 import { installAccessibilityModule } from "./accessibility/install-accessibility.js";
+import { installCapacitorModule } from "./capacitor/install-capacitor.js";
 import { installCIModule } from "./ci/install-ci.js";
 import { installCloudflareModule } from "./cloudflare/install-cloudflare.js";
 import { installE2EModule } from "./e2e/install-e2e.js";
@@ -91,5 +92,15 @@ export const MODULE_REGISTRY: readonly ModuleDefinition[] = [
     packageManagers: ["pnpm", "npm"],
     requiresTypeScript: false,
     install: installCloudflareModule,
+  },
+  {
+    id: "capacitor",
+    name: "Capacitor",
+    description:
+      "Add native Android and iOS application projects to React and Angular apps.",
+    frameworks: ["react", "angular"],
+    packageManagers: ["pnpm", "npm"],
+    requiresTypeScript: false,
+    install: installCapacitorModule,
   },
 ];
