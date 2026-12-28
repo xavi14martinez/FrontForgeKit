@@ -1,6 +1,7 @@
 import { installAccessibilityModule } from "./accessibility/install-accessibility.js";
 import { installE2EModule } from "./e2e/install-e2e.js";
 import { installNxModule } from "./nx/install-nx.js";
+import { installSonarQubeModule } from "./sonarqube/install-sonarqube.js";
 import { installTestingModule } from "./testing/install-testing.js";
 
 import type { ModuleDefinition } from "./types.js";
@@ -47,5 +48,15 @@ export const MODULE_REGISTRY: readonly ModuleDefinition[] = [
     packageManagers: ["pnpm", "npm"],
     requiresTypeScript: true,
     install: installAccessibilityModule,
+  },
+  {
+    id: "sonarqube",
+    name: "SonarQube",
+    description:
+      "Add static code analysis with SonarQube Server and SonarQube Cloud.",
+    frameworks: ["react", "angular"],
+    packageManagers: ["pnpm", "npm"],
+    requiresTypeScript: true,
+    install: installSonarQubeModule,
   },
 ];
