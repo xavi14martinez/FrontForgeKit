@@ -5,6 +5,7 @@ import { installCloudflareModule } from "./cloudflare/install-cloudflare.js";
 import { installDockerModule } from "./docker/install-docker.js";
 import { installE2EModule } from "./e2e/install-e2e.js";
 import { installFormattingModule } from "./formatting/install-formatting.js";
+import { installGitHooksModule } from "./git-hooks/install-git-hooks.js";
 import { installNxModule } from "./nx/install-nx.js";
 import { installPerformanceModule } from "./performance/install-performance.js";
 import { installSnykModule } from "./snyk/install-snyk.js";
@@ -135,5 +136,15 @@ export const MODULE_REGISTRY: readonly ModuleDefinition[] = [
     packageManagers: ["pnpm", "npm"],
     requiresTypeScript: false,
     install: installPerformanceModule,
+  },
+  {
+    id: "git-hooks",
+    name: "Git Hooks",
+    description:
+      "Add Git commit hooks with Husky and staged-change validation with lint-staged.",
+    frameworks: ["react", "angular"],
+    packageManagers: ["pnpm", "npm"],
+    requiresTypeScript: false,
+    install: installGitHooksModule,
   },
 ];
