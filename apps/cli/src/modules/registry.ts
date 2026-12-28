@@ -1,6 +1,7 @@
 import { installAccessibilityModule } from "./accessibility/install-accessibility.js";
 import { installE2EModule } from "./e2e/install-e2e.js";
 import { installNxModule } from "./nx/install-nx.js";
+import { installSnykModule } from "./snyk/install-snyk.js";
 import { installSonarQubeModule } from "./sonarqube/install-sonarqube.js";
 import { installTestingModule } from "./testing/install-testing.js";
 
@@ -58,5 +59,15 @@ export const MODULE_REGISTRY: readonly ModuleDefinition[] = [
     packageManagers: ["pnpm", "npm"],
     requiresTypeScript: true,
     install: installSonarQubeModule,
+  },
+  {
+    id: "snyk",
+    name: "Snyk",
+    description:
+      "Add dependency vulnerability scanning and static application security testing.",
+    frameworks: ["react", "angular"],
+    packageManagers: ["pnpm", "npm"],
+    requiresTypeScript: false,
+    install: installSnykModule,
   },
 ];
