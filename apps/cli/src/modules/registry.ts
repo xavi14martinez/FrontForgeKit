@@ -1,4 +1,5 @@
 import { installAccessibilityModule } from "./accessibility/install-accessibility.js";
+import { installCIModule } from "./ci/install-ci.js";
 import { installE2EModule } from "./e2e/install-e2e.js";
 import { installNxModule } from "./nx/install-nx.js";
 import { installSnykModule } from "./snyk/install-snyk.js";
@@ -69,5 +70,15 @@ export const MODULE_REGISTRY: readonly ModuleDefinition[] = [
     packageManagers: ["pnpm", "npm"],
     requiresTypeScript: false,
     install: installSnykModule,
+  },
+  {
+    id: "ci",
+    name: "CI",
+    description:
+      "Add GitHub Actions workflows for linting, typechecking, tests and builds.",
+    frameworks: ["react", "angular"],
+    packageManagers: ["pnpm", "npm"],
+    requiresTypeScript: false,
+    install: installCIModule,
   },
 ];
